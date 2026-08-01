@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  scratch_code String   @unique
+  ptn          String
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  
+  avatar       Avatar?
+  island       Island?
+  quests       UserQuest[]
+}
+
+model Avatar {
+  id              String   @id @default(uuid())
+  user_id         String   @unique
+  user            User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  
+  element         String
+  aura            String
+  soul_animal     String
+  alignment       String
+  
+  appearance_data Json
+  
+  created_at      DateTime @default(now())
+}
+
+model Island {
+  id          String   @id @default(uuid())
+  user_id     String   @unique
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  
+  level       Int      @default(1)
+  decorations Json     @default("{}")
+  
+  created_at  DateTime @default(now())
+}
+
+model Quest {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  type        String   // "DAILY", "WEEKLY", "LORE", "COOP"
+  
+  user_quests UserQuest[]
+}
+
+model UserQuest {
+  id          String   @id @default(uuid())
+  user_id     String
+  quest_id    String
+  status      String   // "IN_PROGRESS", "COMPLETED"
+  
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  quest       Quest    @relation(fields: [quest_id], references: [id], onDelete: Cascade)
+  
+  @@unique([user_id, quest_id])
+}
+
+model ScratchCodePool {
+  id         String   @id @default(uuid())
+  code_hash  String   @unique
+  is_used    Boolean  @default(false)
+  created_at DateTime @default(now())
+  used_at    DateTime?
+}
